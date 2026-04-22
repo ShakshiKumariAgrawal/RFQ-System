@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Auctions - RFQ Auction System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #F5E6D3;
+            color: #333;
+        }
+
+        header {
+            background: #D4C5B9;
+            color: #6B5344;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 100%;
+            width: 100%;
+            margin: 30px 0;
+            padding: 0 60px;
+        }
+
+        .nav {
+            margin-bottom: 30px;
+        }
+
+        .btn-home {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #8B7355;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .btn-home:hover {
+            background: #6B5344;
+            transform: translateY(-2px);
+        }
+
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .filters label {
+            margin-right: 15px;
+            font-weight: bold;
+        }
+
+        .filters select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1em;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.2em;
+            color: #8B7355;
+        }
+
+        .error {
+            background: #fee;
+            border: 1px solid #f99;
+            color: #c00;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .success {
+            background: #efe;
+            border: 1px solid #9f9;
+            color: #0c0;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .auction-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .auction-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .auction-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(139, 115, 85, 0.3);
+        }
+
+        .card-header {
+            background: #D4C5B9;
+            color: #6B5344;
+            padding: 20px;
+        }
+
+        .card-header h3 {
+            margin-bottom: 5px;
+            font-size: 1.3em;
+        }
+
+        .rfq-id {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .info-row label {
+            font-weight: bold;
+            color: #666;
+        }
+
+        .info-row value {
+            color: #333;
+        }
+
+        .price {
+            color: #e74c3c;
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-closed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-force-closed {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .card-footer {
+            padding: 15px 20px;
+            background: #f9f9f9;
+            border-top: 1px solid #eee;
+            text-align: right;
+        }
+
+        .btn-view {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-view:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+
+        .btn-bid {
+            display: inline-block;
+            margin-left: 10px;
+            padding: 10px 20px;
+            background: #27ae60;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-bid:hover {
+            background: #229954;
+            transform: translateY(-2px);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .empty-state h2 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .time-left {
+            font-size: 0.9em;
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .lowest-bid {
+            font-size: 1.2em;
+            color: #27ae60;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Auction Lists</h1>
+    </header>
+
+    <div class="container">
+        <div class="nav">
+            <a href="/" class="btn-home">Back</a>
+        </div>
+
+        <div class="filters">
+            <label>Filter by Status:</label>
+            <select id="statusFilter" onchange="filterAuctions()">
+                <option value="">All Auctions</option>
+                <option value="Active">Active</option>
+                <option value="Closed">Closed</option>
+                <option value="Force Closed">Force Closed</option>
+            </select>
+        </div>
+
+        <div id="loadingMessage" class="loading">Loading auctions...</div>
+        <div id="errorMessage"></div>
+        <div id="successMessage"></div>
+
+        <div id="auctionGrid" class="auction-grid" style="display: none;"></div>
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <h2>📭 No Auctions Found</h2>
+            <p>Start by creating a new RFQ to begin the auction process.</p>
+        </div>
+    </div>
+
+    <script>
+        let allAuctions = [];
+
+        // Load auctions on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAuctions();
+            // Refresh auctions every 10 seconds
+            setInterval(loadAuctions, 10000);
+
+            // Check for success message in URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const success = urlParams.get('success');
+            if (success) {
+                showSuccess(success);
+                // Clean up URL
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+        });
+
+        async function loadAuctions() {
+            try {
+                const response = await fetch('/api/rfq/all');
+                const result = await response.json();
+
+                if (result.success) {
+                    allAuctions = result.data;
+                    
+                    // Fetch lowest bid for each auction
+                    for (let auction of allAuctions) {
+                        try {
+                            const bidsResponse = await fetch(`/api/bid/rfq/${auction.rfq_id}`);
+                            const bidsResult = await bidsResponse.json();
+                            if (bidsResult.success && bidsResult.data.length > 0) {
+                                // Bids are sorted by total_price, so first one is lowest
+                                auction.lowestBid = bidsResult.data[0];
+                            }
+                        } catch (err) {
+                            console.error(`Error fetching bids for ${auction.rfq_id}:`, err);
+                        }
+                    }
+                    
+                    displayAuctions(allAuctions);
+                    document.getElementById('loadingMessage').style.display = 'none';
+                } else {
+                    showError('Failed to load auctions');
+                }
+            } catch (error) {
+                showError('Error loading auctions: ' + error.message);
+                console.error(error);
+            }
+        }
+
+        function displayAuctions(auctions) {
+            const auctionGrid = document.getElementById('auctionGrid');
+            const emptyState = document.getElementById('emptyState');
+
+            if (auctions.length === 0) {
+                auctionGrid.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            auctionGrid.style.display = 'grid';
+            auctionGrid.innerHTML = auctions.map(auction => createAuctionCard(auction)).join('');
+        }
+
+        function createAuctionCard(auction) {
+            const statusClass = `status-${auction.status.toLowerCase().replace(' ', '-')}`;
+            const lowestBidDisplay = auction.lowestBid 
+                ? `${auction.lowestBid.total_price.toFixed(2)}` 
+                : 'No Bids Yet';
+            
+            return `
+                <div class="auction-card">
+                    <div class="card-header" onclick="goToAuction('${auction.rfq_id}')">
+                        <h3>${auction.rfq_name}</h3>
+                        
+                    </div>
+                    <div class="card-body">
+                        <div class="info-row">
+                            <label>Auction Status:</label>
+                            <span class="status-badge ${statusClass}">${auction.status}</span>
+                        </div>
+                        <div class="info-row">
+                            <label>Current Lowest Bid:</label>
+                            <value class="price">${lowestBidDisplay}</value>
+                        </div>
+                        <div class="info-row">
+                            <label>Current Bid Close Time:</label>
+                            <value>${new Date(auction.bid_close_time).toLocaleString()}</value>
+                        </div>
+                        <div class="info-row">
+                            <label>Forced Close Time:</label>
+                            <value>${new Date(auction.forced_close_time).toLocaleString()}</value>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <a href="/auction/${auction.rfq_id}" class="btn-view" onclick="event.stopPropagation()">View Details</a>
+                        <a href="/auction/${auction.rfq_id}/bid" class="btn-bid" onclick="event.stopPropagation()">Place Bid</a>
+                    </div>
+                </div>
+            `;
+        }
+
+        function filterAuctions() {
+            const status = document.getElementById('statusFilter').value;
+            const filtered = status 
+                ? allAuctions.filter(a => a.status === status)
+                : allAuctions;
+            displayAuctions(filtered);
+        }
+
+        function goToAuction(rfq_id) {
+            window.location.href = `/auction/${rfq_id}`;
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.className = 'error';
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById('successMessage');
+            successDiv.className = 'success';
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+            setTimeout(() => {
+                successDiv.style.display = 'none';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

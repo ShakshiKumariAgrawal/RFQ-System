@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Place Bid</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #F5E6D3;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+
+        .container {
+            background: white;
+            border-radius: 0;
+            padding: 60px 80px;
+            max-width: 100%;
+            width: 100%;
+            box-shadow: none;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #8B7355;
+            box-shadow: 0 0 0 3px rgba(139, 115, 85, 0.1);
+        }
+
+        input[type="number"] {
+            font-size: 1.1em;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .required {
+            color: #e74c3c;
+        }
+
+        .form-section {
+            background: #FFF5EB;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #8B7355;
+        }
+
+        .form-section h3 {
+            color: #8B7355;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .error {
+            background: #fee;
+            border: 1px solid #f99;
+            color: #c00;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .success {
+            background: #efe;
+            border: 1px solid #9f9;
+            color: #0c0;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-submit {
+            background: #8B7355;
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background: #6B5344;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(139, 115, 85, 0.4);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-cancel {
+            background: white;
+            color: #8B7355;
+            border: 2px solid #8B7355;
+        }
+
+        .btn-cancel:hover {
+            background: #8B7355;
+            color: white;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #8B7355;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .info-box {
+            background: #FFF5EB;
+            border-left: 4px solid #8B7355;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            color: #6B5344;
+        }
+
+        .info-box strong {
+            color: #667eea;
+        }
+
+        .price-summary {
+            background: #fff9e6;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            border-left: 4px solid #f39c12;
+        }
+
+        .price-summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 1em;
+        }
+
+        .price-summary-row label {
+            margin: 0;
+            font-weight: bold;
+        }
+
+        .price-summary-row value {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .total-price {
+            font-size: 1.3em;
+            color: #27ae60;
+            font-weight: bold;
+            border-top: 2px solid #f39c12;
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            h1 {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Place Your Bid</h1>
+
+        <div id="errorMessage" class="error"></div>
+        <div id="successMessage" class="success"></div>
+
+        <form id="bidForm">
+            <!-- Carrier Information -->
+            <div class="form-section">
+                <h3>Carrier Information</h3>
+                <div class="form-group">
+                    <label>Carrier Name <span class="required">*</span></label>
+                    <input type="text" id="carrier_name" name="carrier_name" placeholder="e.g., ABC Logistics" required>
+                </div>
+            </div>
+
+            <!-- Freight Charges -->
+            <div class="form-section">
+                <h3>Freight Charges</h3>
+                
+                <div class="form-group">
+                    <label>Freight Charges <span class="required">*</span></label>
+                    <input type="number" id="freight_charges" name="freight_charges" placeholder="0.00" step="0.01" min="0" required oninput="calculateTotal()">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Origin Charges</label>
+                        <input type="number" id="origin_charges" name="origin_charges" placeholder="0.00" step="0.01" min="0" oninput="calculateTotal()">
+                    </div>
+                    <div class="form-group">
+                        <label>Destination Charges</label>
+                        <input type="number" id="destination_charges" name="destination_charges" placeholder="0.00" step="0.01" min="0" oninput="calculateTotal()">
+                    </div>
+                </div>
+
+                <div class="price-summary">
+                    <div class="price-summary-row">
+                        <label>Freight:</label>
+                        <value id="display_freight">0.00</value>
+                    </div>
+                    <div class="price-summary-row">
+                        <label>Origin:</label>
+                        <value id="display_origin">0.00</value>
+                    </div>
+                    <div class="price-summary-row">
+                        <label>Destination:</label>
+                        <value id="display_destination">0.00</value>
+                    </div>
+                    <div class="price-summary-row total-price">
+                        <label>TOTAL PRICE:</label>
+                        <value id="display_total">0.00</value>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quote Details -->
+            <div class="form-section">
+                <h3>Quote Details</h3>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Transit Time (Days) <span class="required">*</span></label>
+                        <input type="number" id="transit_time" name="transit_time" placeholder="0" step="1" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Validity of Quote <span class="required">*</span></label>
+                        <input type="date" id="quote_validity" name="quote_validity" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="btn-submit" id="submitBtn">
+                    Submit Bid
+                </button>
+                <button type="button" class="btn-cancel" onclick="history.back()">
+                    Cancel
+                </button>
+            </div>
+
+            <div class="loading" id="loadingIndicator">
+                <div class="spinner"></div>
+                <p>Submitting your bid...</p>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const rfqIdParam = '<%= rfq_id %>';
+        let auctionData = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('rfqIdDisplay').textContent = rfqIdParam;
+            loadAuctionInfo();
+            setInterval(loadAuctionInfo, 5000);
+            document.getElementById('bidForm').addEventListener('submit', submitBid);
+        });
+
+        async function loadAuctionInfo() {
+            try {
+                const response = await fetch(`/api/rfq/${rfqIdParam}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    auctionData = result.data;
+                    updateTimeRemaining();
+                } else {
+                    showError('Failed to load auction information');
+                }
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        function updateTimeRemaining() {
+            if (!auctionData) return;
+
+            const now = new Date();
+            const closeTime = new Date(auctionData.bid_close_time);
+            const diff = closeTime - now;
+
+            if (diff <= 0) {
+                document.getElementById('timeLeft').textContent = 'Auction Closed';
+                document.getElementById('submitBtn').disabled = true;
+            } else {
+                const hours = Math.floor(diff / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+                document.getElementById('timeLeft').textContent = `${hours}h ${minutes}m ${seconds}s`;
+            }
+        }
+
+        function calculateTotal() {
+            const freight = parseFloat(document.getElementById('freight_charges').value) || 0;
+            const origin = parseFloat(document.getElementById('origin_charges').value) || 0;
+            const destination = parseFloat(document.getElementById('destination_charges').value) || 0;
+
+            const total = freight + origin + destination;
+
+            document.getElementById('display_freight').textContent = freight.toFixed(2);
+            document.getElementById('display_origin').textContent = origin.toFixed(2);
+            document.getElementById('display_destination').textContent = destination.toFixed(2);
+            document.getElementById('display_total').textContent = total.toFixed(2);
+        }
+
+        async function submitBid(e) {
+            e.preventDefault();
+
+            const bidData = {
+                rfq_id: rfqIdParam,
+                carrier_name: document.getElementById('carrier_name').value,
+                freight_charges: parseFloat(document.getElementById('freight_charges').value) || 0,
+                origin_charges: parseFloat(document.getElementById('origin_charges').value) || 0,
+                destination_charges: parseFloat(document.getElementById('destination_charges').value) || 0,
+                transit_time: parseInt(document.getElementById('transit_time').value) || 0,
+                quote_validity: document.getElementById('quote_validity').value || null
+            };
+
+            // Validation
+            if (!bidData.carrier_name || bidData.freight_charges <= 0) {
+                showError('Please fill in all required fields');
+                return;
+            }
+
+            document.getElementById('loadingIndicator').style.display = 'block';
+            document.getElementById('submitBtn').disabled = true;
+
+            try {
+                const response = await fetch('/api/bid/submit', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(bidData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showSuccess('Bid submitted successfully! Redirecting to auction details...');
+                    setTimeout(() => {
+                        window.location.href = `/auction/${rfqIdParam}`;
+                    }, 2000);
+                } else {
+                    showError(result.message || 'Failed to submit bid');
+                }
+            } catch (error) {
+                showError('Error submitting bid: ' + error.message);
+                console.error(error);
+            } finally {
+                document.getElementById('loadingIndicator').style.display = 'none';
+                document.getElementById('submitBtn').disabled = false;
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            errorDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById('successMessage');
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+            successDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Update time remaining every second
+        setInterval(updateTimeRemaining, 1000);
+    </script>
+</body>
+</html>

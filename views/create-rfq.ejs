@@ -1,0 +1,234 @@
+﻿<!DOCTYPE html>
+<html lang='en'>
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>Create New RFQ - RFQ Auction System</title>
+    <link rel='stylesheet' href='/stylesheets/style.css'>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #F5E6D3;
+            min-height: 100vh;
+            padding: 0px;
+        }
+
+        .container {
+            max-width: 100%;
+            width: 100%;
+            margin: 0;
+            background: white;
+            border-radius: 0;
+            padding: 60px 80px;
+            box-shadow: none;
+        }
+
+        h1 {
+            color: #6B5344;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+
+        .nav {
+            margin-bottom: 30px;
+        }
+
+        .btn-back {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #8B7355;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .btn-back:hover {
+            background: #6B5344;
+            transform: translateY(-2px);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #8B7355;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .required {
+            color: #e74c3c;
+        }
+
+        .error-message {
+            background: #fee;
+            border: 1px solid #f99;
+            color: #c00;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 15px;
+            background: #8B7355;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-submit:hover {
+            background: #6B5344;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(139, 115, 85, 0.4);
+        }
+
+        .help-text {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class='container'>
+        <div class='nav'>
+            <a href='/' class='btn-back'>Back</a>
+        </div>
+
+        <h1>New RFQ</h1>
+
+        <% if (typeof error !== 'undefined' && error) { %>
+            <div class='error-message'>
+                <%= error %>
+            </div>
+        <% } %>
+
+        <form action='/create-rfq' method='POST' id='rfqForm'>
+            <div class='form-row'>
+                <div class='form-group'>
+                    <label for='rfq_name'> Reference ID <span class='required'>*</span></label>
+                    <input type='text' id='rfq_name' name='rfq_name' required
+                           value='<%= typeof formData !== 'undefined' ? formData.rfq_name || '' : '' %>'
+                           placeholder='Enter RFQ reference ID'>
+                </div>
+            </div>
+
+            <div class='form-row'>
+                <div class='form-group'>
+                    <label for='bid_start_time'>Bid Start Date & Time <span class='required'>*</span></label>
+                    <input type='datetime-local' id='bid_start_time' name='bid_start_time' required
+                           value='<%= typeof formData !== 'undefined' ? formData.bid_start_time || '' : '' %>'>
+                    
+                </div>
+                <div class='form-group'>
+                    <label for='bid_close_time'>Bid Close Date & Time <span class='required'>*</span></label>
+                    <input type='datetime-local' id='bid_close_time' name='bid_close_time' required
+                           value='<%= typeof formData !== 'undefined' ? formData.bid_close_time || '' : '' %>'>
+                    
+                </div>
+            </div>
+
+            <div class='form-row'>
+                <div class='form-group'>
+                    <label for='forced_close_time'>Forced Bid Close Date & Time <span class='required'>*</span></label>
+                    <input type='datetime-local' id='forced_close_time' name='forced_close_time' required
+                           value='<%= typeof formData !== 'undefined' ? formData.forced_close_time || '' : '' %>'>
+                    
+                </div>
+            </div>
+
+            <div class='form-row'>
+                <div class='form-group'>
+                    <label for='pickup_service_date'>Pickup / Service Date <span class='required'>*</span></label>
+                    <input type='datetime-local' id='pickup_service_date' name='pickup_service_date' required
+                           value='<%= typeof formData !== 'undefined' ? formData.pickup_service_date || '' : '' %>'>
+                    
+                </div>
+            </div>
+
+            <button type='submit' class='btn-submit' id='submitBtn'>
+                Create
+            </button>
+        </form>
+    </div>
+
+    <script>
+        // Form validation
+        document.getElementById('rfqForm').addEventListener('submit', function(e) {
+            const bidCloseTime = new Date(document.getElementById('bid_close_time').value);
+            const forcedCloseTime = new Date(document.getElementById('forced_close_time').value);
+
+            if (forcedCloseTime <= bidCloseTime) {
+                e.preventDefault();
+                alert('Forced close time must be greater than bid close time');
+                return false;
+            }
+
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Creating RFQ...';
+        });
+
+        // Set minimum dates
+        const now = new Date();
+        const tomorrow = new Date(now);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+
+        document.getElementById('pickup_service_date').min = tomorrow.toISOString().slice(0, 16);
+        document.getElementById('bid_start_time').min = now.toISOString().slice(0, 16);
+        document.getElementById('bid_close_time').min = now.toISOString().slice(0, 16);
+        document.getElementById('forced_close_time').min = now.toISOString().slice(0, 16);
+    </script>
+</body>
+</html>
